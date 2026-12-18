@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gamepad Editor Extension · Documentation</title>
+<meta name="description" content="Documentation for Gamepad Editor Extension, the Unreal Engine 5.8 and 5.9 editor plugin to monitor gamepads, route them to PIE windows and tune stick dead zones.">
+<style>
+@font-face{font-family:'Inter Tight';font-weight:400 900;font-display:swap;src:url('assets/fonts/InterTight.woff2') format('woff2');}
+@font-face{font-family:'JetBrains Mono';font-weight:400 800;font-display:swap;src:url('assets/fonts/JetBrainsMono.woff2') format('woff2');}
+:root{
+  --ground:#070b11; --surface:#0c131c; --panel:#0f1822; --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.14);
+  --ink:#eef4fa; --body:#c4d1de; --muted:#9fb0c2;
+  --cyan:#4cc9ec; --p1:#59b8e6; --p2:#e9a04f; --p3:#5fcf8e; --p4:#c98ce8;
+  --display:"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --nav:260px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--ground);color:var(--body);font:17px/1.65 var(--display);-webkit-font-smoothing:antialiased}
+a{color:var(--cyan);text-decoration:none} a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:4px}
+strong,b{color:var(--ink);font-weight:650}
+code,kbd{font-family:var(--mono);font-size:.86em;background:rgba(76,201,236,.08);border:1px solid rgba(76,201,236,.2);color:#bfe9f7;padding:.08em .4em;border-radius:6px}
+.ui{color:var(--ink);font-weight:650;white-space:nowrap}
+
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);min-height:560px}
+.hero .bg{position:absolute;inset:0;background:url(assets/hero-bg.jpg) center/cover}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,11,17,.97) 0%,rgba(7,11,17,.9) 40%,rgba(7,11,17,.35) 78%,rgba(7,11,17,.6) 100%)}
+.hero .grid{position:absolute;inset:0;opacity:.35;background-image:radial-gradient(rgba(140,190,230,.25) 1.2px,transparent 1.3px);background-size:34px 34px;-webkit-mask-image:linear-gradient(90deg,#000,transparent 60%);mask-image:linear-gradient(90deg,#000,transparent 60%)}
+.hero-in{position:relative;max-width:1320px;margin:0 auto;padding:88px 48px 80px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
+.chip{display:inline-flex;align-items:center;font:700 13px/1 var(--mono);letter-spacing:.16em;color:var(--cyan);padding:9px 14px;border:1.5px solid rgba(76,201,236,.45);border-radius:999px;background:rgba(76,201,236,.08)}
+h1{margin:26px 0 0;color:var(--ink);font-size:clamp(48px,6.4vw,92px);line-height:.95;font-weight:800;letter-spacing:-.035em}
+h1 span{color:var(--cyan)}
+.lede{margin:26px 0 0;font-size:22px;line-height:1.4;color:var(--body);font-weight:500;max-width:34ch}
+.colorbar{display:flex;gap:7px;margin-top:30px} .colorbar i{display:block;height:6px;width:46px;border-radius:3px}
+.colorbar i:nth-child(1){background:var(--p1)} .colorbar i:nth-child(2){background:var(--p2)} .colorbar i:nth-child(3){background:var(--p3)} .colorbar i:nth-child(4){background:var(--p4)}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.facts span{font:600 13px/1 var(--mono);letter-spacing:.06em;color:var(--ink);padding:9px 13px;border-radius:8px;background:rgba(8,13,20,.75);border:1px solid var(--line2)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.btn{display:inline-block;font-weight:700;font-size:16px;padding:12px 20px;border-radius:10px;border:1.5px solid var(--line2);color:var(--ink);background:rgba(8,13,20,.7)}
+.btn.primary{background:var(--cyan);border-color:var(--cyan);color:#04121a}
+.btn:hover{text-decoration:none;filter:brightness(1.1)}
+.tilt{perspective:1600px;margin-right:-260px}
+.tilt .inner{width:150%}
+.tilt .inner{transform:rotateY(-18deg) rotateX(5deg);transform-origin:0 50%;border-radius:14px;overflow:hidden;border:1.5px solid rgba(76,201,236,.55);box-shadow:0 0 0 1px rgba(0,0,0,.6),0 40px 100px rgba(0,0,0,.8),0 0 70px rgba(76,201,236,.22)}
+.tilt img{display:block;width:100%;height:auto}
+
+/* ---------- layout ---------- */
+.wrap{max-width:1320px;margin:0 auto;padding:0 48px;display:grid;grid-template-columns:var(--nav) minmax(0,1fr);gap:64px}
+nav.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:48px 0}
+.toc .label{font:700 12px/1 var(--mono);letter-spacing:.16em;color:var(--muted);margin-bottom:14px}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li a{display:flex;gap:10px;align-items:baseline;padding:7px 10px;margin-left:-10px;border-radius:8px;color:var(--muted);font-size:15px;font-weight:550}
+.toc li a:hover{background:rgba(255,255,255,.04);color:var(--ink);text-decoration:none}
+.toc li a.on{color:var(--ink);background:rgba(76,201,236,.08)}
+.toc li a b{font:700 11px/1 var(--mono);color:var(--cyan);min-width:20px}
+.toc ol ol{margin:2px 0 6px 30px} .toc ol ol a{font-size:14px;padding:5px 10px}
+main{padding:56px 0 96px;min-width:0}
+section{padding-top:24px;margin-bottom:64px}
+.tag{font:700 13px/1 var(--mono);letter-spacing:.16em;color:var(--cyan);margin-bottom:12px}
+.tag b{color:var(--ink);opacity:.55;margin-right:10px;font-weight:700}
+h2{margin:0 0 18px;color:var(--ink);font-size:40px;line-height:1.08;font-weight:800;letter-spacing:-.025em}
+h3{margin:44px 0 12px;color:var(--ink);font-size:25px;line-height:1.2;font-weight:750;letter-spacing:-.015em;display:flex;align-items:center;gap:12px}
+h3 .dot{width:10px;height:10px;border-radius:3px;flex:none}
+h4{margin:28px 0 6px;color:var(--ink);font-size:18px;font-weight:700}
+p{margin:0 0 14px;max-width:72ch} ul,ol{margin:0 0 16px;padding-left:22px;max-width:72ch} li{margin:6px 0}
+
+/* card with the 4-colour edge, as in the teaser captions */
+.card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 26px 22px 32px;margin:18px 0 22px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.card::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:3px;background:linear-gradient(var(--p1),var(--p2),var(--p3),var(--p4))}
+.card p:last-child,.card ul:last-child{margin-bottom:0}
+
+.steps{list-style:none;padding:0;margin:20px 0;display:grid;gap:14px;max-width:none}
+.steps li{position:relative;margin:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 24px 20px 84px}
+.steps li::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:22px;top:18px;font:800 26px/1 var(--mono);color:var(--c,var(--cyan))}
+.steps{counter-reset:s}
+.steps li:nth-child(1){--c:var(--p1)} .steps li:nth-child(2){--c:var(--p2)} .steps li:nth-child(3){--c:var(--p3)} .steps li:nth-child(4){--c:var(--p4)}
+.steps h4{margin:0 0 4px}
+.steps p{margin:0}
+
+table{width:100%;border-collapse:separate;border-spacing:0;margin:16px 0 24px;font-size:15.5px;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th{text-align:left;font:700 12px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);background:rgba(255,255,255,.03);padding:12px 16px;border-bottom:1px solid var(--line)}
+td{padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td:first-child{color:var(--ink);font-weight:650;white-space:nowrap}
+.spec td:first-child{font:600 12.5px/1.6 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);width:200px}
+
+.note{border-left:3px solid var(--cyan);background:rgba(76,201,236,.06);padding:14px 18px;border-radius:0 10px 10px 0;margin:16px 0;max-width:72ch}
+.note.warn{border-color:var(--p2);background:rgba(233,160,79,.07)}
+.note p:last-child{margin:0}
+
+/* screenshot placeholders: replaced by real captures later */
+figure.shot{margin:22px 0 28px}
+.shot .frame{aspect-ratio:16/9;border-radius:14px;border:1.5px dashed rgba(76,201,236,.4);background:
+  radial-gradient(rgba(140,190,230,.16) 1.2px,transparent 1.3px) 0 0/28px 28px,linear-gradient(135deg,#0d1620,#0a1018);
+  display:grid;place-items:center;text-align:center;padding:24px}
+.shot .frame span{font:700 12px/1.6 var(--mono);letter-spacing:.16em;color:var(--cyan)}
+.shot .frame em{display:block;font:500 16px/1.45 var(--display);letter-spacing:0;color:var(--muted);font-style:normal;max-width:46ch;margin-top:6px}
+.shot img{display:block;width:100%;border-radius:14px;border:1px solid var(--line2)}
+figcaption{margin-top:10px;font-size:14.5px;color:var(--muted)}
+
+.features{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:8px 0 8px}
+.feat{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:12px;padding:16px 18px}
+.feat b{display:block;font:700 12px/1 var(--mono);color:var(--c);letter-spacing:.14em;margin-bottom:8px}
+.feat span{color:var(--ink);font-weight:650;font-size:16px;line-height:1.3}
+.feat:nth-child(1){--c:var(--p1)} .feat:nth-child(2){--c:var(--p2)} .feat:nth-child(3){--c:var(--p3)} .feat:nth-child(4){--c:var(--p4)}
+
+details{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:10px 0;max-width:none}
+summary{cursor:pointer;list-style:none;padding:16px 20px;color:var(--ink);font-weight:650;font-size:17px;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:700 20px/1 var(--mono);color:var(--cyan)}
+details[open] summary::after{content:"–"}
+details .a{padding:0 20px 16px}
+details .a p:last-child{margin:0}
+
+footer{border-top:1px solid var(--line);padding:32px 48px 48px;max-width:1320px;margin:0 auto;font-size:14px;color:var(--muted)}
+footer p{max-width:none}
+
+@media (max-width:1000px){
+  .hero-in{grid-template-columns:1fr;padding:64px 24px}
+  .tilt{display:none}
+  .wrap{grid-template-columns:1fr;padding:0 24px;gap:0}
+  nav.toc{position:static;max-height:none;padding:32px 0 0}
+  .features{grid-template-columns:1fr 1fr}
+  td:first-child{white-space:normal}
+  footer{padding:32px 24px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="bg"></div><div class="shade"></div><div class="grid"></div>
+  <div class="hero-in">
+    <div>
+      <div class="chip">UNREAL ENGINE · EDITOR PLUGIN · DOCS</div>
+      <h1>Gamepad Editor <span>Extension</span></h1>
+      <p class="lede">The gamepad tool Unreal was missing. See, route and tune every gamepad, right inside the Unreal Editor.</p>
+      <div class="colorbar"><i></i><i></i><i></i><i></i></div>
+      <div class="facts"><span>UE 5.8 &amp; 5.9</span><span>WINDOWS</span><span>EDITOR ONLY</span></div>
+      <div class="cta">
+        <a class="btn primary" href="#quick-start">Quick start</a>
+        <!-- FAB_URL_PLACEHOLDER: replace # with the Fab listing URL -->
+        <a class="btn" href="#">Get it on Fab</a>
+      </div>
+    </div>
+    <div class="tilt" aria-hidden="true"><div class="inner"><img src="assets/panel.png" alt=""></div></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="toc" aria-label="On this page">
+    <div class="label">ON THIS PAGE</div>
+    <ol>
+      <li><a href="#overview"><b>00</b>Overview</a></li>
+      <li><a href="#installation"><b>01</b>Installation</a></li>
+      <li><a href="#quick-start"><b>02</b>Quick start</a></li>
+      <li><a href="#features"><b>03</b>Features</a>
+        <ol>
+          <li><a href="#monitoring">Live monitoring</a></li>
+          <li><a href="#pie-assignment">Gamepad to PIE window</a></li>
+          <li><a href="#switch-during-play">Switch during Play</a></li>
+          <li><a href="#overlay">Overlay &amp; live input</a></li>
+          <li><a href="#dead-zones">Stick dead zones</a></li>
+          <li><a href="#status-bar">Status bar</a></li>
+          <li><a href="#controllers">Supported controllers</a></li>
+          <li><a href="#diagnostics">Diagnostics &amp; feedback</a></li>
+        </ol>
+      </li>
+      <li><a href="#settings"><b>04</b>Settings</a></li>
+      <li><a href="#faq"><b>05</b>FAQ &amp; troubleshooting</a></li>
+      <li><a href="#support"><b>06</b>Support</a></li>
+    </ol>
+  </nav>
+
+  <main>
+
+    <section id="overview">
+      <div class="tag"><b>00</b>OVERVIEW</div>
+      <h2>Every gamepad, under control</h2>
+      <p>Gamepad Editor Extension adds a gamepad panel to the Unreal Editor. See every connected controller and its live input, send each one to the Play-In-Editor (PIE) window of your choice, and fix stick drift with per-controller dead zones. Ideal for testing local multiplayer with several PIE windows.</p>
+      <div class="features">
+        <div class="feat"><b>01 MONITOR</b><span>Every gamepad, live</span></div>
+        <div class="feat"><b>02 ROUTE</b><span>Any pad to any PIE window</span></div>
+        <div class="feat"><b>03 SEE</b><span>Badges &amp; live input in game</span></div>
+        <div class="feat"><b>04 TUNE</b><span>Dead zones per controller</span></div>
+      </div>
+      <table class="spec">
+        <tr><td>Engine</td><td>Unreal Engine 5.8 and 5.9</td></tr>
+        <tr><td>Platform</td><td>Windows (Win64)</td></tr>
+        <tr><td>Type</td><td>Editor-only code plugin. Nothing is added to your packaged game.</td></tr>
+        <tr><td>Controllers</td><td>Xbox and other XInput controllers, PlayStation DualShock 4 and DualSense, Nintendo Switch Pro Controller (USB), and other gamepads reported by Unreal.</td></tr>
+      </table>
+    </section>
+
+    <section id="installation">
+      <div class="tag"><b>01</b>INSTALLATION</div>
+      <h2>Install the plugin</h2>
+      <ol class="steps">
+        <li><h4>Install to Engine</h4><p>In the Epic Games Launcher, open <b>Fab Library</b>, find <b>Gamepad Editor Extension</b> and click <b>Install to Engine</b> for UE 5.8 or 5.9.</p></li>
+        <li><h4>Enable it in your project</h4><p>Open your project, go to <span class="ui">Edit &gt; Plugins</span>, search for <b>Gamepad Editor Extension</b>, check <b>Enabled</b> and restart the editor.</p></li>
+        <li><h4>Open it</h4><p>The plugin is now under <span class="ui">Window &gt; Gamepad Editor Extension</span> and in the editor status bar.</p></li>
+      </ol>
+      <div class="note"><p>The plugin also turns on Unreal's built-in <b>GameInput (Windows)</b> plugin, which it uses to read PlayStation and Switch Pro controllers. Nothing else to configure.</p></div>
+      <p>To install it in a single project instead of the engine, copy the <code>MLTGamepadEditor</code> folder into your project's <code>Plugins</code> folder and restart the editor.</p>
+    </section>
+
+    <section id="quick-start">
+      <div class="tag"><b>02</b>QUICK START</div>
+      <h2>Two gamepads, two PIE windows, in 3 steps</h2>
+      <ol class="steps">
+        <li><h4>Connect your gamepads</h4><p>Open <span class="ui">Window &gt; Gamepad Editor Extension</span>. Each controller gets a row with its model, color and ID. Press a button: the row lights up.</p></li>
+        <li><h4>Set up multiplayer PIE</h4><p>In the Play settings (the <b>⋮</b> menu next to <b>Play</b>), choose <b>New Editor Window (PIE)</b>, set <b>Number of Players</b> to the number of windows you want (for example 2), and under <b>Advanced Settings</b> turn on <b>Run Under One Process</b>.</p></li>
+        <li><h4>Assign each gamepad and Play</h4><p>In the <b>PIE assignment</b> column, choose <b>Auto: PIE 1</b> for the first controller, <b>Auto: PIE 2</b> for the second, and so on. Click <b>Play</b>: each controller now drives its own window, whichever window has keyboard focus.</p></li>
+      </ol>
+      <figure class="shot"><div class="frame"><div><span>SCREENSHOT · QUICK START</span><em>PIE assignment menu open on a controller row, showing Auto: PIE 1 and Auto: PIE 2</em></div></div></figure>
+    </section>
+
+    <section id="features">
+      <div class="tag"><b>03</b>FEATURES</div>
+      <h2>What it does</h2>
+
+      <h3 id="monitoring"><span class="dot" style="background:var(--p1)"></span>Live gamepad monitoring</h3>
+      <p>Open <span class="ui">Window &gt; Gamepad Editor Extension</span> for a dockable panel that lists every gamepad Unreal reports.</p>
+      <figure class="shot"><div class="frame"><div><span>SCREENSHOT · MAIN PANEL</span><em>Three or four controllers, one row lit by active input</em></div></div></figure>
+      <table>
+        <tr><th>Column</th><th>What it shows</th></tr>
+        <tr><td>Device</td><td>Controller icon and color, model reported by Unreal, session ID (<code>#1</code>, <code>#2</code>…), input backend and platform user.</td></tr>
+        <tr><td>Connection</td><td>Connected or disconnected.</td></tr>
+        <tr><td>Active input</td><td>Buttons and axes currently being sent, after this plugin's dead zones. The row lights up while a controller is in use. Drift removed by a dead zone shows <b>Idle</b> and doesn't light the row.</td></tr>
+        <tr><td>Gamepad target</td><td>The PIE window this controller controls (for example <b>PIE 2</b>) or, outside Play, the editor viewport or panel it reaches. Hover for full window titles and the shared UI focus.</td></tr>
+        <tr><td>Last PIE input</td><td>The last button or stick event seen in a PIE window, so you can check where input actually went.</td></tr>
+        <tr><td>PIE assignment</td><td>Where this controller's gameplay input goes (see below).</td></tr>
+        <tr><td>Settings</td><td>Opens the stick dead zone window for this controller.</td></tr>
+      </table>
+      <p>Hover any column header for a short explanation. The header shows how many controllers are connected. <b>Refresh devices</b> rescans the list and <b>Copy diagnostics</b> copies a text report of every controller.</p>
+
+      <h3 id="pie-assignment"><span class="dot" style="background:var(--p2)"></span>Send a gamepad to a specific PIE window</h3>
+      <p>By default, Unreal decides which PIE window gets gamepad input, and it often isn't the window you are looking at. With the plugin, you choose. In the <b>PIE assignment</b> column, each controller can use:</p>
+      <div class="card">
+        <ul>
+          <li><b>Unreal default</b>: normal engine routing. The plugin only observes where input goes.</li>
+          <li><b>Auto: PIE N</b>: binds the controller to the Nth playable PIE window. The rule applies again on every Play, so you set it once. It is remembered for that controller across editor restarts (you can turn this off in <a href="#settings">Settings</a>).</li>
+          <li><b>A window under Open windows (this Play only)</b>: binds the controller to that exact window for the current Play session only.</li>
+        </ul>
+      </div>
+      <p>An assigned controller sends its buttons, sticks and triggers to the <b>first local player</b> of its window, whichever window has keyboard or mouse focus. The line under the menu shows the result, for example <b>PIE 2 / local player 1</b>, or why it is waiting:</p>
+      <table>
+        <tr><th>Status</th><th>Meaning</th></tr>
+        <tr><td>Waiting for PIE window</td><td>The rule is set but that window isn't open yet. Click Play, or check <b>Number of Players</b>.</td></tr>
+        <tr><td>Waiting for local player</td><td>The window is open but has no local player yet.</td></tr>
+        <tr><td>Window already assigned</td><td>Another controller already uses that window. Only one assigned controller per window.</td></tr>
+        <tr><td>Controller disconnected</td><td>The controller was unplugged. Its assignment for this session is cleared.</td></tr>
+      </table>
+      <div class="note warn">
+        <p><b>Requirements and limits.</b> PIE must use <b>New Editor Window (PIE)</b> with <b>Run Under One Process</b>. Dedicated server windows are not counted. While a controller waits for its window, its gamepad input is blocked so it can't reach the wrong player. Menus built with UMG or CommonUI keep following Unreal's UI focus.</p>
+      </div>
+      <figure class="shot"><div class="frame"><div><span>SCREENSHOT · TWO PIE WINDOWS</span><em>Two PIE windows side by side, each driven by a different controller, badges visible</em></div></div></figure>
+
+      <h3 id="switch-during-play"><span class="dot" style="background:var(--p2)"></span>Switch PIE windows during Play</h3>
+      <p>Move a controller to another window while the game is running: choose a different <b>Auto: PIE N</b> rule, or pick a window under <b>Open windows (this Play only)</b>.</p>
+      <div class="card">
+        <ul>
+          <li>The switch is instant. The previous player receives button releases and centered sticks, so nothing stays stuck.</li>
+          <li>Sticks and triggers you are holding carry over to the new window.</li>
+          <li>Buttons need a fresh press, so a held button can't trigger an action by accident in the new window.</li>
+        </ul>
+      </div>
+      <p>To swap two controllers, first move one of them to <b>Unreal default</b> or another free window, then assign the other. The panel footer lists the open <b>Play windows</b> with their PIE number and title. <b>PIE 1</b> is the first playable window, usually titled <i>Standalone 0</i>.</p>
+      <figure class="shot"><div class="frame"><div><span>SCREENSHOT · SWITCH DURING PLAY</span><em>Assignment menu during Play, showing Open windows (this Play only)</em></div></div></figure>
+
+      <h3 id="overlay"><span class="dot" style="background:var(--p3)"></span>Window overlay and live input in PIE</h3>
+      <p>Turn on colored badges in the corner of Unreal windows to see at a glance which controller is where. Open <b>Plugin configuration</b> from the panel (or <span class="ui">Editor Preferences &gt; Plugins &gt; Gamepad Editor Extension</span>) and check <b>Enable controller overlay</b>. Badges appear in the bottom-right corner, with the same color and ID as in the panel:</p>
+      <table>
+        <tr><th>Badge</th><th>Meaning</th></tr>
+        <tr><td>Controls PIE N</td><td>The controller is assigned to this window.</td></tr>
+        <tr><td>Input / Last input</td><td>With Unreal default routing, this window received the controller's input.</td></tr>
+        <tr><td>UI focus</td><td>The controller's focus is in this editor window.</td></tr>
+      </table>
+      <p>Turn off <b>Show only on the active window</b> to see badges in every PIE window at once. Check <b>Show live gamepad input in PIE</b> to replace the badge with a live controller diagram (buttons, sticks and triggers) in each controller's PIE window, and scale it with <b>PIE overlay size (%)</b> from 0 to 300%. Badges never block clicks.</p>
+      <figure class="shot"><div class="frame"><div><span>SCREENSHOT · LIVE INPUT IN PIE</span><em>PIE window with the live controller diagram in the corner</em></div></div></figure>
+
+      <h3 id="dead-zones"><span class="dot" style="background:var(--p4)"></span>Per-controller stick dead zones</h3>
+      <p>Each controller has its own dead zones, separate for the left and right stick. Hide drift on a worn controller without touching your project's input settings.</p>
+      <ol class="steps">
+        <li><h4>Open Settings</h4><p>Click <b>Settings</b> on the controller's row.</p></li>
+        <li><h4>Watch the sticks</h4><p>Move them: the plots show <b style="color:var(--p2)">raw input in amber</b> and <b style="color:var(--cyan)">output in cyan</b>. The shaded circle is the dead zone.</p></li>
+        <li><h4>Turn on correction</h4><p>Check <b>Enable dead-zone correction</b> and set <b>Dead zone (0 - 0.95)</b> for each stick.</p></li>
+      </ol>
+      <p>The correction is radial and applies before input reaches Unreal, in the editor and in PIE. Triggers are not changed. <b>Reset</b> turns correction off and sets both dead zones back to 0.100. Dead zones are remembered per controller and restored when it reconnects, in later editor sessions too. Controllers are recognized by backend and model; identical controllers are told apart by the order in which they connect.</p>
+      <figure class="shot"><div class="frame"><div><span>SCREENSHOT · DEAD ZONES</span><em>Settings window with both stick plots, amber drift inside the shaded dead zone</em></div></div></figure>
+
+      <h3 id="status-bar"><span class="dot" style="background:var(--p1)"></span>Status bar</h3>
+      <p>A <b>Gamepad Editor</b> button sits in the editor status bar, at the bottom of the window. Click it to see the connected gamepads and where each one's input goes, without opening the full panel. <b>Open full editor</b> opens the main panel.</p>
+      <figure class="shot"><div class="frame"><div><span>SCREENSHOT · STATUS BAR</span><em>Status bar popup "Connected gamepads"</em></div></div></figure>
+
+      <h3 id="controllers"><span class="dot" style="background:var(--p2)"></span>Supported controllers</h3>
+      <p>The panel lists every gamepad Unreal reports, with an icon for its family (Xbox, PlayStation, Switch Pro, Joy-Con or generic). On top of that, the plugin adds:</p>
+      <ul>
+        <li><b>Nintendo Switch Pro Controller over USB</b>: correct buttons, sticks and both triggers in the editor and in PIE. The plugin reads the controller's own stick calibration (user calibration first, then factory), so the sticks are centered correctly.</li>
+        <li><b>PlayStation DualShock 4</b>: mapped through GameInput with the face buttons in Unreal's standard layout.</li>
+      </ul>
+
+      <h3 id="diagnostics"><span class="dot" style="background:var(--p3)"></span>Diagnostics and feedback</h3>
+      <ul>
+        <li><b>Copy diagnostics</b> copies a text report of every controller: model, backend, connection, current input, target, assignment, dead zones and the last 100 routing changes.</li>
+        <li>Filter the <b>Output Log</b> by <code>LogMLTGamepadRouting</code> to follow connections, focus changes, PIE windows and assignment changes as they happen.</li>
+        <li><b>Send feedback</b> opens a form to send a bug report or a suggestion from inside Unreal. See <a href="#faq-feedback">what it sends</a>.</li>
+      </ul>
+    </section>
+
+    <section id="settings">
+      <div class="tag"><b>04</b>SETTINGS</div>
+      <h2>Settings</h2>
+      <p>All settings are in <span class="ui">Edit &gt; Editor Preferences &gt; Plugins &gt; Gamepad Editor Extension</span>, or in the <b>Plugin configuration</b> window opened from the panel. Changes apply immediately. They are saved for you only, in this project, never in the project's shared config.</p>
+      <table>
+        <tr><th>Setting</th><th>Default</th><th>Description</th></tr>
+        <tr><td>Enable controller overlay</td><td>Off</td><td>Show controller badges in the bottom-right corner of Unreal windows.</td></tr>
+        <tr><td>Show only on the active window</td><td>On</td><td>Show badges only on the focused window. Turn off to see them in every PIE window.</td></tr>
+        <tr><td>Show live gamepad input in PIE</td><td>Off</td><td>Replace the badge in each controller's PIE window with a live controller diagram.</td></tr>
+        <tr><td>PIE overlay size (%)</td><td>100</td><td>Size of the live diagram. 0 hides it.</td></tr>
+        <tr><td>Remember dead zones</td><td>On</td><td>Restore each controller's dead zones when it reconnects.</td></tr>
+        <tr><td>Remember automatic PIE assignments</td><td>On</td><td>Restore each controller's <b>Auto: PIE N</b> rule. Choices for a single open window are never saved.</td></tr>
+      </table>
+      <p><b>Forget saved controller settings</b> in the Plugin configuration window clears every remembered controller.</p>
+      <figure class="shot"><div class="frame"><div><span>SCREENSHOT · PLUGIN CONFIGURATION</span><em>Plugin configuration window</em></div></div></figure>
+    </section>
+
+    <section id="faq">
+      <div class="tag"><b>05</b>FAQ &amp; TROUBLESHOOTING</div>
+      <h2>FAQ and troubleshooting</h2>
+      <details><summary>My controller isn't listed.</summary><div class="a"><p>Click <b>Refresh devices</b> and check that Windows sees the controller (Settings &gt; Bluetooth &amp; devices). The plugin lists what Unreal reports: if Unreal doesn't see the controller, the plugin can't either. Switch Pro Controllers must be connected with a USB cable.</p></div></details>
+      <details><summary>The same controller appears twice.</summary><div class="a"><p>Some controllers are reported by two Windows input backends at once (XInput and GameInput), and each shows up as its own device. Use the row that reacts when you press a button, and check the <b>Device</b> column for the backend.</p></div></details>
+      <details><summary>My assignment stays on "Waiting for PIE window".</summary><div class="a"><p>Check the Play settings: <b>New Editor Window (PIE)</b>, <b>Number of Players</b> at least as high as the PIE number you chose, and <b>Run Under One Process</b> turned on. The <b>Play windows</b> footer lists the windows the plugin can see.</p></div></details>
+      <details><summary>My game menus don't follow the assigned controller.</summary><div class="a"><p>Assignment routes gameplay input to the window's first local player. Menus built with UMG or CommonUI keep following Unreal's UI focus: click in the window to give it focus.</p></div></details>
+      <details><summary>Does it change my project's input settings or my packaged game?</summary><div class="a"><p>No. The plugin only runs in the editor. Dead zones and assignments affect input in the editor and in PIE only. Your Input Mapping Contexts, project settings and packaged builds are unchanged.</p></div></details>
+      <details><summary>Does it work with Standalone Game or Play in Viewport?</summary><div class="a"><p>Monitoring, dead zones, the status bar and the overlay work everywhere in the editor. Assigning a controller to a window needs PIE windows in the same process (<b>New Editor Window (PIE)</b> with <b>Run Under One Process</b>).</p></div></details>
+      <details id="faq-feedback"><summary>What does Send feedback send?</summary><div class="a">
+        <p>Only what you choose, and only when you click <b>Send report</b>: your summary, description and, if you enter one, a reply email.</p>
+        <p><b>Include technical diagnostics</b> (checked by default) adds Unreal and plugin versions, PIE settings, PC hardware, connected controllers, Windows game controllers and Plug and Play devices, and the list of installed plugins. Click <b>Preview diagnostics</b> to see exactly what is sent, or uncheck it. <b>Include recent Unreal log</b> adds up to the last 32 KB of the editor log, which you can edit with <b>Review log excerpt</b>.</p>
+        <p>Reports are delivered through Formspree. <b>Copy report</b> copies the same report instead of sending it.</p>
+      </div></details>
+    </section>
+
+    <section id="support">
+      <div class="tag"><b>06</b>SUPPORT</div>
+      <h2>Need help?</h2>
+      <div class="card">
+        <p><b>Email:</b> <!-- SUPPORT_EMAIL_PLACEHOLDER --><code>support@example.com</code></p>
+        <p><b>From the editor:</b> click <b>Send feedback</b> in the plugin panel.</p>
+        <p>When you report a problem, please include your Unreal version and the output of <b>Copy diagnostics</b>.</p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  <p>Copyright © 2026 Matthis Le Texier. Use of copies acquired through Fab is governed by the <a href="https://www.fab.com/eula">Fab End User License Agreement</a>. Controller glyphs adapted from <a href="https://github.com/Dinir/mini-padder">Mini Padder</a> by Dinir Nertan (ISC license). Unreal Engine is a trademark of Epic Games, Inc.</p>
+</footer>
+
+<script>
+// Highlight the section being read in the side navigation.
+(() => {
+  const links = [...document.querySelectorAll('.toc a')];
+  const byId = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+  const targets = [...byId.keys()].map(id => document.getElementById(id)).filter(Boolean);
+  const observer = new IntersectionObserver(entries => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      links.forEach(a => a.classList.remove('on'));
+      byId.get(e.target.id)?.classList.add('on');
+    }
+  }, { rootMargin: '0px 0px -75% 0px' });
+  targets.forEach(t => observer.observe(t));
+})();
+</script>
+</body>
+</html>
