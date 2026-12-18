@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gamepad Editor Extension · Documentation</title>
 <meta name="description" content="Documentation for Gamepad Editor Extension, the Unreal Engine 5.8 and 5.9 editor plugin to monitor gamepads, route them to PIE windows and tune stick dead zones.">
+<link rel="canonical" href="https://docs.mltstudio.dev/">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#070b11">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gamepad Editor Extension">
+<meta property="og:title" content="Gamepad Editor Extension · Documentation">
+<meta property="og:description" content="See, route and tune every gamepad, right inside the Unreal Editor. Docs for the UE 5.8 and 5.9 editor plugin.">
+<meta property="og:url" content="https://docs.mltstudio.dev/">
+<meta property="og:image" content="https://docs.mltstudio.dev/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 @font-face{font-family:'Inter Tight';font-weight:400 900;font-display:swap;src:url('assets/fonts/InterTight.woff2') format('woff2');}
 @font-face{font-family:'JetBrains Mono';font-weight:400 800;font-display:swap;src:url('assets/fonts/JetBrainsMono.woff2') format('woff2');}
@@ -31,7 +43,7 @@ code,kbd{font-family:var(--mono);font-size:.86em;background:rgba(76,201,236,.08)
 .hero .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,11,17,.97) 0%,rgba(7,11,17,.9) 40%,rgba(7,11,17,.35) 78%,rgba(7,11,17,.6) 100%)}
 .hero .grid{position:absolute;inset:0;opacity:.35;background-image:radial-gradient(rgba(140,190,230,.25) 1.2px,transparent 1.3px);background-size:34px 34px;-webkit-mask-image:linear-gradient(90deg,#000,transparent 60%);mask-image:linear-gradient(90deg,#000,transparent 60%)}
 .hero-in{position:relative;max-width:1320px;margin:0 auto;padding:88px 48px 80px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
-.chip{display:inline-flex;align-items:center;font:700 13px/1 var(--mono);letter-spacing:.16em;color:var(--cyan);padding:9px 14px;border:1.5px solid rgba(76,201,236,.45);border-radius:999px;background:rgba(76,201,236,.08)}
+.chip{display:inline-flex;align-items:center;font:700 13px/1 var(--mono);letter-spacing:.16em;color:var(--cyan);padding:9px 14px;border:1.5px solid rgba(76,201,236,.45);border-radius:999px;background:rgba(76,201,236,.08);white-space:nowrap}
 h1{margin:26px 0 0;color:var(--ink);font-size:clamp(48px,6.4vw,92px);line-height:.95;font-weight:800;letter-spacing:-.035em}
 h1 span{color:var(--cyan)}
 .lede{margin:26px 0 0;font-size:22px;line-height:1.4;color:var(--body);font-weight:500;max-width:34ch}
@@ -127,7 +139,14 @@ footer p{max-width:none}
   nav.toc{position:static;max-height:none;padding:32px 0 0}
   .features{grid-template-columns:1fr 1fr}
   td:first-child{white-space:normal}
+  .spec td:first-child{width:112px}
+  th,td{padding:10px 12px}
+  table{font-size:14.5px}
   footer{padding:32px 24px}
+}
+@media (max-width:480px){
+  .chip{font-size:11px;letter-spacing:.12em;padding:8px 11px}
+  h1{font-size:44px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
@@ -215,7 +234,7 @@ footer p{max-width:none}
       <h2>Two gamepads, two PIE windows, in 3 steps</h2>
       <ol class="steps">
         <li><h4>Connect your gamepads</h4><p>Open <span class="ui">Window &gt; Gamepad Editor Extension</span>. Each controller gets a row with its model, color and ID. Press a button: the row lights up.</p></li>
-        <li><h4>Set up multiplayer PIE</h4><p>In the Play settings (the <b>⋮</b> menu next to <b>Play</b>), choose <b>New Editor Window (PIE)</b>, set <b>Number of Players</b> to the number of windows you want (for example 2), and under <b>Advanced Settings</b> turn on <b>Run Under One Process</b>.</p></li>
+        <li><h4>Set up multiplayer PIE</h4><p>In the Play settings (the <b>⋮</b> menu next to <b>Play</b>), choose <b>New Editor Window (PIE)</b>, set <b>Number of Players</b> (under <b>Multiplayer Options</b>) to the number of windows you want, for example 2, and under <b>Advanced Settings</b> turn on <b>Run Under One Process</b>.</p></li>
         <li><h4>Assign each gamepad and Play</h4><p>In the <b>PIE assignment</b> column, choose <b>Auto: PIE 1</b> for the first controller, <b>Auto: PIE 2</b> for the second, and so on. Click <b>Play</b>: each controller now drives its own window, whichever window has keyboard focus.</p></li>
       </ol>
       <figure class="shot"><a href="assets/shots/quick-start.webp" target="_blank" rel="noopener" title="Open full size"><img src="assets/shots/quick-start.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="Gamepad Editor Extension panel with the PIE assignment menu open on a controller row, showing Unreal default, Auto: PIE 1 to Auto: PIE 4, and the Play button highlighted"></a><figcaption>Pick <b>Auto: PIE 1</b> for the first controller and <b>Auto: PIE 2</b> for the second, then click Play.</figcaption></figure>
@@ -231,11 +250,11 @@ footer p{max-width:none}
       <table>
         <tr><th>Column</th><th>What it shows</th></tr>
         <tr><td>Device</td><td>Controller icon and color, model reported by Unreal, session ID (<code>#1</code>, <code>#2</code>…), input backend and platform user.</td></tr>
-        <tr><td>Connection</td><td>Connected or disconnected.</td></tr>
-        <tr><td>Active input</td><td>Buttons and axes currently being sent, after this plugin's dead zones. The row lights up while a controller is in use. Drift removed by a dead zone shows <b>Idle</b> and doesn't light the row.</td></tr>
-        <tr><td>Gamepad target</td><td>The PIE window this controller controls (for example <b>PIE 2</b>) or, outside Play, the editor viewport or panel it reaches. Hover for full window titles and the shared UI focus.</td></tr>
-        <tr><td>Last PIE input</td><td>The last button or stick event seen in a PIE window, so you can check where input actually went.</td></tr>
+        <tr><td>Connection</td><td>Connected or disconnected, and the battery level when the controller reports one.</td></tr>
         <tr><td>PIE assignment</td><td>Where this controller's gameplay input goes (see below).</td></tr>
+        <tr><td>Gamepad target</td><td>The PIE window this controller controls (for example <b>PIE 2</b>) or, outside Play, the editor viewport or panel it reaches. Hover for full window titles and the shared UI focus.</td></tr>
+        <tr><td>Active input</td><td>Buttons and axes currently being sent, after this plugin's dead zones. The row lights up while a controller is in use. Drift removed by a dead zone shows <b>Idle</b> and doesn't light the row.</td></tr>
+        <tr><td>Last PIE input</td><td>The last button or stick event seen in a PIE window, so you can check where input actually went.</td></tr>
         <tr><td>Settings</td><td>Opens the stick dead zone window for this controller.</td></tr>
       </table>
       <p>Hover any column header for a short explanation. The header shows how many controllers are connected. <b>Refresh devices</b> rescans the list and <b>Copy diagnostics</b> copies a text report of every controller.</p>
@@ -275,7 +294,7 @@ footer p{max-width:none}
       <figure class="shot"><a href="assets/shots/switch-during-play.webp" target="_blank" rel="noopener" title="Open full size"><img src="assets/shots/switch-during-play.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="PIE assignment menu open while the game is running, with Auto: PIE 2 highlighted and the Open windows (this Play only) section listing PIE 1 and PIE 2"></a><figcaption>During Play, the menu also lists the open windows, for this Play only.</figcaption></figure>
 
       <h3 id="overlay"><span class="dot" style="background:var(--p3)"></span>Window overlay and live input in PIE</h3>
-      <p>Turn on colored badges in the corner of Unreal windows to see at a glance which controller is where. Open <b>Plugin configuration</b> from the panel (or <span class="ui">Editor Preferences &gt; Plugins &gt; Gamepad Editor Extension</span>) and check <b>Enable controller overlay</b>. Badges appear in the bottom-right corner, with the same color and ID as in the panel:</p>
+      <p>Turn on colored badges in the corner of Unreal windows to see at a glance which controller is where. Open <b>Plugin configuration</b> with the gear button at the top right of the panel (or go to <span class="ui">Editor Preferences &gt; Plugins &gt; Gamepad Editor Extension</span>) and check <b>Enable controller overlay</b>. Badges appear in the bottom-right corner, with the same color and ID as in the panel:</p>
       <table>
         <tr><th>Badge</th><th>Meaning</th></tr>
         <tr><td>Controls PIE N</td><td>The controller is assigned to this window.</td></tr>
@@ -317,7 +336,7 @@ footer p{max-width:none}
     <section id="settings">
       <div class="tag"><b>04</b>SETTINGS</div>
       <h2>Settings</h2>
-      <p>All settings are in <span class="ui">Edit &gt; Editor Preferences &gt; Plugins &gt; Gamepad Editor Extension</span>, or in the <b>Plugin configuration</b> window opened from the panel. Changes apply immediately. They are saved for you only, in this project, never in the project's shared config.</p>
+      <p>All settings are in <span class="ui">Edit &gt; Editor Preferences &gt; Plugins &gt; Gamepad Editor Extension</span>, or in the <b>Plugin configuration</b> window, opened with the gear button at the top right of the panel. Changes apply immediately. They are saved for you only, in this project, never in the project's shared config.</p>
       <table>
         <tr><th>Setting</th><th>Default</th><th>Description</th></tr>
         <tr><td>Enable controller overlay</td><td>Off</td><td>Show controller badges in the bottom-right corner of Unreal windows.</td></tr>
@@ -327,7 +346,7 @@ footer p{max-width:none}
         <tr><td>Remember dead zones</td><td>On</td><td>Restore each controller's dead zones when it reconnects.</td></tr>
         <tr><td>Remember automatic PIE assignments</td><td>On</td><td>Restore each controller's <b>Auto: PIE N</b> rule. Choices for a single open window are never saved.</td></tr>
       </table>
-      <p><b>Forget saved controller settings</b> in the Plugin configuration window clears every remembered controller.</p>
+      <p><b>Forget saved controller settings</b> in the Plugin configuration window clears every remembered controller (the button shows how many are stored).</p>
       <figure class="shot"><div class="frame"><div><span>SCREENSHOT · PLUGIN CONFIGURATION</span><em>Plugin configuration window</em></div></div></figure>
     </section>
 
