@@ -317,8 +317,8 @@ footer p{max-width:none}
         <tr><td>Input / Last input</td><td>With Unreal default routing, this window received the controller's input.</td></tr>
         <tr><td>UI focus</td><td>The controller's focus is in this editor window.</td></tr>
       </table>
-      <p>Turn off <b>Show only on the active window</b> to see badges in every PIE window at once. Check <b>Show live gamepad input in PIE</b> to replace the badge with a live controller diagram (buttons, sticks and triggers) in each controller's PIE window, and scale it with <b>PIE overlay size (%)</b> from 0 to 300%. Badges never block clicks.</p>
-      <figure class="shot"><a href="assets/shots/live-input-in-pie.webp" target="_blank" rel="noopener" title="Open full size"><img src="assets/shots/live-input-in-pie.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="A PIE window with the live DualSense controller diagram in its bottom-right corner, the L2 trigger shown pressed"></a><figcaption><b>Show live gamepad input in PIE</b> replaces the badge with a live controller diagram.</figcaption></figure>
+      <p>Turn off <b>Show only on the active window</b> to see badges in every PIE window at once. Check <b>Show live gamepad input in PIE</b> to replace the badge with a live controller overlay (buttons, sticks and triggers) in each controller's PIE window, and scale it with <b>PIE overlay size (%)</b> from 0 to 300%. Badges never block clicks.</p>
+      <figure class="shot"><a href="assets/shots/live-input-in-pie.webp" target="_blank" rel="noopener" title="Open full size"><img src="assets/shots/live-input-in-pie.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="A PIE window with the live DualSense controller overlay in its bottom-right corner, the L2 trigger shown pressed"></a><figcaption><b>Show live gamepad input in PIE</b> replaces the badge with a live controller overlay.</figcaption></figure>
 
       <h3 id="dead-zones"><span class="dot" style="background:var(--p4)"></span>Per-controller stick dead zones</h3>
       <p>Each controller has its own dead zones, separate for the left and right stick. Hide drift on a worn controller without touching your project's input settings.</p>
@@ -357,8 +357,8 @@ footer p{max-width:none}
         <tr><th>Setting</th><th>Default</th><th>Description</th></tr>
         <tr><td>Enable controller overlay</td><td>Off</td><td>Show controller badges in the bottom-right corner of Unreal windows.</td></tr>
         <tr><td>Show only on the active window</td><td>On</td><td>Show badges only on the focused window. Turn off to see them in every PIE window.</td></tr>
-        <tr><td>Show live gamepad input in PIE</td><td>Off</td><td>Replace the badge in each controller's PIE window with a live controller diagram.</td></tr>
-        <tr><td>PIE overlay size (%)</td><td>100</td><td>Size of the live diagram. 0 hides it.</td></tr>
+        <tr><td>Show live gamepad input in PIE</td><td>Off</td><td>Replace the badge in each controller's PIE window with a live controller overlay.</td></tr>
+        <tr><td>PIE overlay size (%)</td><td>100</td><td>Size of the live overlay. 0 hides it.</td></tr>
         <tr><td>Remember dead zones</td><td>On</td><td>Restore each controller's dead zones when it reconnects.</td></tr>
         <tr><td>Remember automatic PIE assignments</td><td>On</td><td>Restore each controller's <b>Auto: PIE N</b> rule. Choices for a single open window are never saved.</td></tr>
       </table>
