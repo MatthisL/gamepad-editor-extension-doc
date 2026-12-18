@@ -92,14 +92,15 @@ td:first-child{color:var(--ink);font-weight:650;white-space:nowrap}
 .note.warn{border-color:var(--p2);background:rgba(233,160,79,.07)}
 .note p:last-child{margin:0}
 
-/* screenshot placeholders: replaced by real captures later */
+/* screenshots; .frame = placeholder until the capture exists */
 figure.shot{margin:22px 0 28px}
 .shot .frame{aspect-ratio:16/9;border-radius:14px;border:1.5px dashed rgba(76,201,236,.4);background:
   radial-gradient(rgba(140,190,230,.16) 1.2px,transparent 1.3px) 0 0/28px 28px,linear-gradient(135deg,#0d1620,#0a1018);
   display:grid;place-items:center;text-align:center;padding:24px}
 .shot .frame span{font:700 12px/1.6 var(--mono);letter-spacing:.16em;color:var(--cyan)}
 .shot .frame em{display:block;font:500 16px/1.45 var(--display);letter-spacing:0;color:var(--muted);font-style:normal;max-width:46ch;margin-top:6px}
-.shot img{display:block;width:100%;border-radius:14px;border:1px solid var(--line2)}
+.shot a{display:block;border-radius:14px}
+.shot img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line2);box-shadow:0 18px 50px rgba(0,0,0,.35)}
 figcaption{margin-top:10px;font-size:14.5px;color:var(--muted)}
 
 .features{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:8px 0 8px}
@@ -217,7 +218,7 @@ footer p{max-width:none}
         <li><h4>Set up multiplayer PIE</h4><p>In the Play settings (the <b>⋮</b> menu next to <b>Play</b>), choose <b>New Editor Window (PIE)</b>, set <b>Number of Players</b> to the number of windows you want (for example 2), and under <b>Advanced Settings</b> turn on <b>Run Under One Process</b>.</p></li>
         <li><h4>Assign each gamepad and Play</h4><p>In the <b>PIE assignment</b> column, choose <b>Auto: PIE 1</b> for the first controller, <b>Auto: PIE 2</b> for the second, and so on. Click <b>Play</b>: each controller now drives its own window, whichever window has keyboard focus.</p></li>
       </ol>
-      <figure class="shot"><div class="frame"><div><span>SCREENSHOT · QUICK START</span><em>PIE assignment menu open on a controller row, showing Auto: PIE 1 and Auto: PIE 2</em></div></div></figure>
+      <figure class="shot"><a href="assets/shots/quick-start.webp" target="_blank" rel="noopener" title="Open full size"><img src="assets/shots/quick-start.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="Gamepad Editor Extension panel with the PIE assignment menu open on a controller row, showing Unreal default, Auto: PIE 1 to Auto: PIE 4, and the Play button highlighted"></a><figcaption>Pick <b>Auto: PIE 1</b> for the first controller and <b>Auto: PIE 2</b> for the second, then click Play.</figcaption></figure>
     </section>
 
     <section id="features">
@@ -226,7 +227,7 @@ footer p{max-width:none}
 
       <h3 id="monitoring"><span class="dot" style="background:var(--p1)"></span>Live gamepad monitoring</h3>
       <p>Open <span class="ui">Window &gt; Gamepad Editor Extension</span> for a dockable panel that lists every gamepad Unreal reports.</p>
-      <figure class="shot"><div class="frame"><div><span>SCREENSHOT · MAIN PANEL</span><em>Three or four controllers, one row lit by active input</em></div></div></figure>
+      <figure class="shot"><a href="assets/shots/main-panel.webp" target="_blank" rel="noopener" title="Open full size"><img src="assets/shots/main-panel.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="Main panel listing four connected controllers (Xbox, DualShock 4, DualSense, Switch Pro), the Switch Pro row lit by a button press, with the columns annotated"></a><figcaption>The panel with four controllers. The Switch Pro row is lit by a button press.</figcaption></figure>
       <table>
         <tr><th>Column</th><th>What it shows</th></tr>
         <tr><td>Device</td><td>Controller icon and color, model reported by Unreal, session ID (<code>#1</code>, <code>#2</code>…), input backend and platform user.</td></tr>
@@ -259,7 +260,7 @@ footer p{max-width:none}
       <div class="note warn">
         <p><b>Requirements and limits.</b> PIE must use <b>New Editor Window (PIE)</b> with <b>Run Under One Process</b>. Dedicated server windows are not counted. While a controller waits for its window, its gamepad input is blocked so it can't reach the wrong player. Menus built with UMG or CommonUI keep following Unreal's UI focus.</p>
       </div>
-      <figure class="shot"><div class="frame"><div><span>SCREENSHOT · TWO PIE WINDOWS</span><em>Two PIE windows side by side, each driven by a different controller, badges visible</em></div></div></figure>
+      <figure class="shot"><a href="assets/shots/two-pie-windows.webp" target="_blank" rel="noopener" title="Open full size"><img src="assets/shots/two-pie-windows.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="Two PIE windows side by side, the left one driven by an Xbox controller and the right one by a DualSense, each with its live input overlay, and the panel showing Auto: PIE 1 and Auto: PIE 2"></a><figcaption>Two PIE windows, one controller each: <b>Auto: PIE 1</b> drives the left window, <b>Auto: PIE 2</b> the right one.</figcaption></figure>
 
       <h3 id="switch-during-play"><span class="dot" style="background:var(--p2)"></span>Switch PIE windows during Play</h3>
       <p>Move a controller to another window while the game is running: choose a different <b>Auto: PIE N</b> rule, or pick a window under <b>Open windows (this Play only)</b>.</p>
@@ -271,7 +272,7 @@ footer p{max-width:none}
         </ul>
       </div>
       <p>To swap two controllers, first move one of them to <b>Unreal default</b> or another free window, then assign the other. The panel footer lists the open <b>Play windows</b> with their PIE number and title. <b>PIE 1</b> is the first playable window, usually titled <i>Standalone 0</i>.</p>
-      <figure class="shot"><div class="frame"><div><span>SCREENSHOT · SWITCH DURING PLAY</span><em>Assignment menu during Play, showing Open windows (this Play only)</em></div></div></figure>
+      <figure class="shot"><a href="assets/shots/switch-during-play.webp" target="_blank" rel="noopener" title="Open full size"><img src="assets/shots/switch-during-play.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="PIE assignment menu open while the game is running, with Auto: PIE 2 highlighted and the Open windows (this Play only) section listing PIE 1 and PIE 2"></a><figcaption>During Play, the menu also lists the open windows, for this Play only.</figcaption></figure>
 
       <h3 id="overlay"><span class="dot" style="background:var(--p3)"></span>Window overlay and live input in PIE</h3>
       <p>Turn on colored badges in the corner of Unreal windows to see at a glance which controller is where. Open <b>Plugin configuration</b> from the panel (or <span class="ui">Editor Preferences &gt; Plugins &gt; Gamepad Editor Extension</span>) and check <b>Enable controller overlay</b>. Badges appear in the bottom-right corner, with the same color and ID as in the panel:</p>
@@ -282,7 +283,7 @@ footer p{max-width:none}
         <tr><td>UI focus</td><td>The controller's focus is in this editor window.</td></tr>
       </table>
       <p>Turn off <b>Show only on the active window</b> to see badges in every PIE window at once. Check <b>Show live gamepad input in PIE</b> to replace the badge with a live controller diagram (buttons, sticks and triggers) in each controller's PIE window, and scale it with <b>PIE overlay size (%)</b> from 0 to 300%. Badges never block clicks.</p>
-      <figure class="shot"><div class="frame"><div><span>SCREENSHOT · LIVE INPUT IN PIE</span><em>PIE window with the live controller diagram in the corner</em></div></div></figure>
+      <figure class="shot"><a href="assets/shots/live-input-in-pie.webp" target="_blank" rel="noopener" title="Open full size"><img src="assets/shots/live-input-in-pie.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="A PIE window with the live DualSense controller diagram in its bottom-right corner, the L2 trigger shown pressed"></a><figcaption><b>Show live gamepad input in PIE</b> replaces the badge with a live controller diagram.</figcaption></figure>
 
       <h3 id="dead-zones"><span class="dot" style="background:var(--p4)"></span>Per-controller stick dead zones</h3>
       <p>Each controller has its own dead zones, separate for the left and right stick. Hide drift on a worn controller without touching your project's input settings.</p>
@@ -292,11 +293,11 @@ footer p{max-width:none}
         <li><h4>Turn on correction</h4><p>Check <b>Enable dead-zone correction</b> and set <b>Dead zone (0 - 0.95)</b> for each stick.</p></li>
       </ol>
       <p>The correction is radial and applies before input reaches Unreal, in the editor and in PIE. Triggers are not changed. <b>Reset</b> turns correction off and sets both dead zones back to 0.100. Dead zones are remembered per controller and restored when it reconnects, in later editor sessions too. Controllers are recognized by backend and model; identical controllers are told apart by the order in which they connect.</p>
-      <figure class="shot"><div class="frame"><div><span>SCREENSHOT · DEAD ZONES</span><em>Settings window with both stick plots, amber drift inside the shaded dead zone</em></div></div></figure>
+      <figure class="shot"><a href="assets/shots/dead-zones.webp" target="_blank" rel="noopener" title="Open full size"><img src="assets/shots/dead-zones.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="Controller settings window with both stick plots: the left stick's raw position in amber sits inside the shaded dead zone while the cyan output stays at zero; a PIE window with the live overlay is visible behind"></a><figcaption>Raw input in amber stays inside the shaded dead zone, so the cyan output is zero.</figcaption></figure>
 
       <h3 id="status-bar"><span class="dot" style="background:var(--p1)"></span>Status bar</h3>
       <p>A <b>Gamepad Editor</b> button sits in the editor status bar, at the bottom of the window. Click it to see the connected gamepads and where each one's input goes, without opening the full panel. <b>Open full editor</b> opens the main panel.</p>
-      <figure class="shot"><div class="frame"><div><span>SCREENSHOT · STATUS BAR</span><em>Status bar popup "Connected gamepads"</em></div></div></figure>
+      <figure class="shot"><a href="assets/shots/status-bar.webp" target="_blank" rel="noopener" title="Open full size"><img src="assets/shots/status-bar.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="The Connected gamepads popup opened from the Gamepad Editor button in the editor status bar, listing four controllers and an Open full editor button"></a><figcaption>The <b>Connected gamepads</b> popup from the status bar, with the window badges at the bottom right.</figcaption></figure>
 
       <h3 id="controllers"><span class="dot" style="background:var(--p2)"></span>Supported controllers</h3>
       <p>The panel lists every gamepad Unreal reports, with an icon for its family (Xbox, PlayStation, Switch Pro, Joy-Con or generic). On top of that, the plugin adds:</p>
