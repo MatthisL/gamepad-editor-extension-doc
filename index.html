@@ -112,6 +112,22 @@ figure.shot{margin:22px 0 28px}
 .shot .frame span{font:700 12px/1.6 var(--mono);letter-spacing:.16em;color:var(--cyan)}
 .shot .frame em{display:block;font:500 16px/1.45 var(--display);letter-spacing:0;color:var(--muted);font-style:normal;max-width:46ch;margin-top:6px}
 .shot a{display:block;border-radius:14px}
+.shot a{cursor:zoom-in}
+/* lightbox: enlarged screenshot in the page */
+dialog.lb{max-width:none;max-height:none;width:100vw;height:100vh;margin:0;padding:24px;border:0;background:transparent;color:var(--body);overflow:hidden}
+dialog.lb::backdrop{background:rgba(4,7,11,.9);backdrop-filter:blur(6px)}
+dialog.lb[open]{display:grid;grid-template-rows:minmax(0,1fr) auto;place-items:center;gap:14px;animation:lbIn .18s ease-out}
+.lb img{max-width:min(100%,1920px);max-height:100%;width:auto;height:auto;border-radius:12px;border:1.5px solid rgba(76,201,236,.5);box-shadow:0 30px 90px rgba(0,0,0,.7),0 0 60px rgba(76,201,236,.15);cursor:zoom-out}
+.lb p{margin:0;max-width:90ch;text-align:center;font-size:15px;color:var(--muted)}
+.lb p b{color:var(--ink)}
+.lb button{position:fixed;width:48px;height:48px;border-radius:12px;border:1.5px solid var(--line2);background:rgba(8,13,20,.85);color:var(--ink);font:700 22px/1 var(--mono);cursor:pointer;display:grid;place-items:center}
+.lb button:hover{border-color:var(--cyan);color:var(--cyan)}
+.lb .x{top:18px;right:18px}
+.lb .prev{left:18px;top:50%;transform:translateY(-50%)}
+.lb .next{right:18px;top:50%;transform:translateY(-50%)}
+@keyframes lbIn{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){dialog.lb[open]{animation:none}}
+@media (max-width:700px){.lb .prev,.lb .next{top:auto;bottom:18px;transform:none}dialog.lb{padding:72px 12px 84px}}
 .shot img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line2);box-shadow:0 18px 50px rgba(0,0,0,.35)}
 figcaption{margin-top:10px;font-size:14.5px;color:var(--muted)}
 
@@ -383,6 +399,14 @@ footer p{max-width:none}
   <p>Copyright © 2026 Matthis Le Texier. Use of copies acquired through Fab is governed by the <a href="https://www.fab.com/eula">Fab End User License Agreement</a>. Controller glyphs adapted from <a href="https://github.com/Dinir/mini-padder">Mini Padder</a> by Dinir Nertan (ISC license). Unreal Engine is a trademark of Epic Games, Inc.</p>
 </footer>
 
+<dialog class="lb" id="lightbox" aria-label="Enlarged screenshot">
+  <img alt="">
+  <p></p>
+  <button class="x" type="button" aria-label="Close">✕</button>
+  <button class="prev" type="button" aria-label="Previous screenshot">‹</button>
+  <button class="next" type="button" aria-label="Next screenshot">›</button>
+</dialog>
+
 <script>
 // Highlight the section being read in the side navigation.
 (() => {
@@ -397,6 +421,50 @@ footer p{max-width:none}
     }
   }, { rootMargin: '0px 0px -75% 0px' });
   targets.forEach(t => observer.observe(t));
+})();
+
+// Enlarge screenshots in the page. Without script, the links still open the full-size image.
+(() => {
+  const box = document.getElementById('lightbox');
+  if (!box || typeof box.showModal !== 'function') return;
+  const shots = [...document.querySelectorAll('figure.shot a')];
+  const img = box.querySelector('img');
+  const caption = box.querySelector('p');
+  let index = 0, opener = null;
+
+  const show = i => {
+    index = (i + shots.length) % shots.length;
+    const link = shots[index];
+    const thumb = link.querySelector('img');
+    img.src = link.href;
+    img.alt = thumb ? thumb.alt : '';
+    caption.innerHTML = link.closest('figure').querySelector('figcaption')?.innerHTML ?? '';
+  };
+
+  shots.forEach((link, i) => {
+    link.removeAttribute('target');
+    link.title = 'Enlarge';
+    link.addEventListener('click', e => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return; // keep "open in new tab"
+      e.preventDefault();
+      opener = link;
+      show(i);
+      box.showModal();
+      box.querySelector('.x').focus();
+    });
+  });
+
+  box.querySelector('.x').addEventListener('click', () => box.close());
+  box.querySelector('.prev').addEventListener('click', () => show(index - 1));
+  box.querySelector('.next').addEventListener('click', () => show(index + 1));
+  img.addEventListener('click', () => box.close());
+  // A click on the dark background (the dialog itself, not its content) closes it.
+  box.addEventListener('click', e => { if (e.target === box) box.close(); });
+  box.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); show(index - 1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); show(index + 1); }
+  });
+  box.addEventListener('close', () => { img.removeAttribute('src'); opener?.focus(); });
 })();
 </script>
 </body>
